@@ -85,7 +85,7 @@ public final class UdpCapture implements AutoCloseable {
             packets.write("packet,received_epoch_ms,received_monotonic_ns,sender,offset,size\n");
             csv=new BufferedWriter(new OutputStreamWriter(new FileOutputStream(new File(directory,"samples.csv")),StandardCharsets.UTF_8));
             csv.write("tick,received_epoch_ms,red_ac,ir_ac,ax_g,ay_g,az_g\n");
-            count=0;lastTick=-1;packetIndex=0;offset=0;originMillis=0;pinned=sender;
+            timeline=new CaptureTimeline();count=0;lastTick=-1;packetIndex=0;offset=0;originMillis=0;pinned=sender;
             parser.reset();startedNanos=System.nanoTime();recording=true;metadata("RECORDING");
             synchronized(onlineRows){while(onlineRows.length()>0)onlineRows.remove(0);}
             onlineBatch.clear();onlineSession=Python.getInstance().getModule("online_runtime").callAttr("OnlineCapture",50);
@@ -108,16 +108,10 @@ public final class UdpCapture implements AutoCloseable {
                 raw.write(buffer,0,packet.getLength());
                 packets.write(packetIndex+++","+wall+","+now+","+from+","+offset+","+packet.getLength()+"\n");offset+=packet.getLength();
                 if(!rows.isEmpty()){
-                    long endTick;
-                    if(lastTick<0){endTick=rows.size()-1;originMillis=wall-endTick*20;}
-                    else {long expected=lastTick+rows.size();
-                        // Detect a local interruption, never turn accumulated clock drift into gaps.
-                        long missing=Math.round((now-previousSamplePacketNanos)/20_000_000.0)-rows.size();
-                        endTick=expected+(missing>12?missing:0);
-                    }
-                    previousSamplePacketNanos=now;
-                    long tick=endTick-rows.size()+1;
-                    if(lastTick>=0&&tick>lastTick+1){long missing=tick-lastTick-1;if(missing>12){resetOnlineAt(tick/50.0);}}
+                    long tick=timeline.append(rows.size(),now);
+                    if(lastTick<0)originMillis=wall-(tick+rows.size()-1)*20;
+                    if(lastTick>=0&&tick>lastTick+1)resetOnlineAt(tick/50.0);
+                    long endTick=tick+rows.size()-1;
                     for(double[] r:rows){csv.write(tick+","+(originMillis+tick*20)+","+r[0]+","+r[1]+","+(r.length==5?r[2]/1000:"")+","+(r.length==5?r[3]/1000:"")+","+(r.length==5?r[4]/1000:"")+"\n");if(r.length==5){if(onlineBatch.isEmpty())onlineBatchStartTick=tick;onlineBatch.add(new double[]{r[0],r[1],r[2]/1000,r[3]/1000,r[4]/1000});if(onlineBatch.size()>=50)flushOnline();}else resetOnlineAt(tick/50.0);tick++;count++;}
                     lastTick=endTick;
                 }
@@ -126,7 +120,7 @@ public final class UdpCapture implements AutoCloseable {
             }
         }catch(SocketTimeoutException ignored){}catch(Exception e){if(!closed){error="采集连接已停止："+e.getMessage();synchronized(this){finish("ERROR");}closed=true;socket.close();}}
     }
-    private long previousSamplePacketNanos;
+    private CaptureTimeline timeline=new CaptureTimeline();
     private void resetOnlineAt(double gapTime){
         flushOnline();onlineBatch.clear();synchronized(onlineRows){try{onlineRows.put(new JSONObject().put("t_end",gapTime).put("bpm",JSONObject.NULL).put("status","GAP"));}catch(JSONException ignored){}}
         onlineWorker.execute(()->{if(onlineSession!=null)onlineSession.callAttr("reset_json",gapTime);});
@@ -160,7 +154,7 @@ public final class UdpCapture implements AutoCloseable {
     }
     private void metadata(String state)throws IOException{
         try(Writer w=new OutputStreamWriter(new FileOutputStream(new File(directory,"capture.json")),StandardCharsets.UTF_8)){
-            w.write("{\"recording_id\":\""+directory.getName()+"\",\"source\":\"WIFI\",\"state\":\""+state+"\",\"fs\":50,\"acc_unit\":\"g\",\"sender\":\""+pinned+"\",\"sample_count\":"+count+",\"parse_errors\":"+parser.errors+",\"gap_threshold_ms\":250,\"timeline_version\":3}");
+            w.write("{\"recording_id\":\""+directory.getName()+"\",\"source\":\"WIFI\",\"state\":\""+state+"\",\"fs\":50,\"acc_unit\":\"g\",\"sender\":\""+pinned+"\",\"sample_count\":"+count+",\"parse_errors\":"+parser.errors+",\"gap_threshold_ms\":250,\"timeline_version\":4}");
         }
     }
     public void close(){closed=true;socket.close();synchronized(this){if(recording)finish("INTERRUPTED");else onlineWorker.shutdown();}}

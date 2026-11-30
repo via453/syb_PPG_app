@@ -275,10 +275,10 @@ def analyze_capture(directory):
         offset = part[0][0] / fs
         if combined: combined.append(dict(t_end=offset, bpm=None, status='GAP', confidence=0))
         combined.extend(dict(r, t_end=r['t_end']+offset) for r in result['windows'])
-    if template is None: raise ValueError('本次数据太少，建议重新采集')
+    if template is None: raise ValueError('连续数据不足 14 秒，无法生成报告；原始记录已保留')
     expected_windows = max(1, int((duration-8)//2)+1)
     if sum(r['bpm'] is not None for r in combined) < expected_windows * .5:
-        raise ValueError('本次数据太少，建议重新采集')
+        raise ValueError('有效心率覆盖不足一半：接收中断过多；原始记录已保留')
     template = dict(template, windows=combined, recording_id=directory.name, source='WIFI')
     template['timeline_version'] = 2
     metadata = directory / 'capture.json'
