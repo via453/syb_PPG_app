@@ -14,12 +14,11 @@ from v6_session import OnlineV6Session
 
 
 class OnlineCapture:
-    def __init__(self, input_fs=100):
-        self.input_fs = input_fs
+    def __init__(self):
         self.reset()
 
     def reset(self, start_seconds=0.0):
-        self.resampler = StatefulResampler100To125(self.input_fs)
+        self.resampler = StatefulResampler100To125()
         self.session = OnlineV6Session()
         self.segment_start_seconds = float(start_seconds)
 
@@ -33,9 +32,9 @@ class OnlineCapture:
             raise ValueError(result.get('message', 'online_model_error_reset'))
         for row in result['windows']:
             row['t_end'] = round(self.segment_start_seconds + row['t_end'], 6)
-        result['input_fs'] = float(self.input_fs)
+        result['input_fs'] = 100.0
         result['resampled_fs'] = 125.0
-        result['resampler'] = 'stateful_linear_rational_4_5_v1' if self.input_fs == 100 else 'stateful_linear_rational_2_5_v1'
+        result['resampler'] = 'stateful_linear_rational_4_5_v1'
         return json.dumps(result, ensure_ascii=False, allow_nan=False)
 
     def push_json(self, rows_json, start_seconds):
