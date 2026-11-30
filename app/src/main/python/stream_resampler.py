@@ -9,7 +9,9 @@ class StatefulResampler100To125:
     exactly the same output as a single contiguous call. Output time is anchored
     to source sample zero; a right-edge sample is emitted only when available.
     """
-    def __init__(self):
+    def __init__(self, input_fs=100):
+        if input_fs not in (50, 100): raise ValueError("unsupported input rate")
+        self._step = int(input_fs) // 25
         self.reset()
 
     def reset(self):
@@ -32,11 +34,11 @@ class StatefulResampler100To125:
         # Output sample m lies at source position 4m/5. Keep output until
         # position <= newest source position; no future sample is fabricated.
         last_position_num = 5 * (self._total_input - 1)
-        final_output = last_position_num // 4
+        final_output = last_position_num // self._step
         if final_output < self._next_output:
             return np.empty((5, 0), dtype=np.float64)
         indices = np.arange(self._next_output, final_output + 1, dtype=np.int64)
-        position_num = indices * 4
+        position_num = indices * self._step
         left = position_num // 5
         remainder = position_num % 5
         local = left - data_base

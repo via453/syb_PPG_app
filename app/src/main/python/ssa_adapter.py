@@ -20,7 +20,7 @@ __all__ = ('analyze',)
 _VERSION = 'ssa-1.0'
 _ALGORITHM = 'Temko_R02_H1_reset020'
 _EXPECTED_MODEL_SHA256 = 'bcaad63b7689466f329608e325802a306de98a4ca1710eee3471c74a76c9d511'
-_SUPPORTED_FS = frozenset((64, 100, 125))
+_SUPPORTED_FS = frozenset((50, 64, 100, 125))
 _CONFIDENCE_THRESHOLD = 0.5
 
 
