@@ -1,0 +1,17 @@
+{
+  "seconds": 900.0,
+  "fs": 125.0,
+  "samples": 112500,
+  "windows": 447,
+  "call_seconds": [
+    1.1190917,
+    3.5477605999999997,
+    6.695630599999999
+  ],
+  "repeated_median_seconds": 5.1216956,
+  "rss_before_mib": 71.7109375,
+  "process_peak_working_set_mib": 86.6953125,
+  "traced_peak_mib": 9.423851013183594,
+  "environment": "Windows Python3.9.13 numpy1.24.4 scipy1.9.1; MKL/BLAS/OMP=1 thread for benchmark",
+  "excludes": "Python startup, module import, input file load, JSON serialization; not Android measurement"
+}

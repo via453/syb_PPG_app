@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "archive": "D:\\Codex Project\\SYB\\app\\SSA_online.zip",
+  "archive_bytes": 183875,
+  "archive_files": 32,
+  "archive_sha256": "c82b5c301a4dabcfd93d15698c01274e2321d887016c6b2b3884126632089788",
+  "version": "ssa-online-v6-1.1",
+  "model_sha256": "a3507cfeae1d4de5df5c270f19011f0936b88d777fbd500954dd9f2b4beb15ca",
+  "interface_tests": 25,
+  "compared_windows": 707,
+  "coexistence_orders": 2,
+  "isolated_fixture": {
+    "expected_match": true,
+    "max_difference_bpm": 0.0
+  },
+  "isolated_directory": "D:\\Codex Project\\SYB\\tmp\\ssa_online_renamed_qblr5n9d\\SSA_online"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "t_end": 60,
+    "continuous_bpm": 80.39873929818376,
+    "rolling_60s_bpm": 80.39873929818376,
+    "difference_bpm": 0.0
+  },
+  {
+    "t_end": 300,
+    "continuous_bpm": 74.32200437770061,
+    "rolling_60s_bpm": 59.704877056854855,
+    "difference_bpm": -14.617127320845754
+  },
+  {
+    "t_end": 600,
+    "continuous_bpm": 64.64798371599896,
+    "rolling_60s_bpm": 60.28402039499578,
+    "difference_bpm": -4.363963321003183
+  },
+  {
+    "t_end": 900,
+    "continuous_bpm": 74.60151484829538,
+    "rolling_60s_bpm": 76.16233023130262,
+    "difference_bpm": 1.5608153830072382
+  }
+]

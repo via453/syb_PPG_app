@@ -1,0 +1,14 @@
+{
+  "name": "Temko_R02_H1_reset020",
+  "parent": "Temko_R00_B0_rev02",
+  "experiment": {
+    "linear_trend": false,
+    "history_reset": 0.2,
+    "acc_alpha": 1.0,
+    "candidate_reward": 0.0,
+    "recovery": false
+  },
+  "protocol_sha256": "a150b078748e4811ee81904f22109c695332f1b08fe88831212f235326fee10c",
+  "trained_weights": "unchanged IEEE frozen external + original per-record IEEE LOO",
+  "created": "2026-10-11T01:10:37"
+}

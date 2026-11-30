@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "version": "ssa-online-v6-1.1",
+  "interface_module": "ssa_online_adapter",
+  "model_sha256": "a3507cfeae1d4de5df5c270f19011f0936b88d777fbd500954dd9f2b4beb15ca",
+  "core_bytes_unchanged": true,
+  "old_packages_unchanged": true,
+  "interface_tests": 25,
+  "records": [
+    {
+      "name": "64Hz_dc_dual",
+      "windows": 27,
+      "max_difference_bpm": 0.0
+    },
+    {
+      "name": "100Hz_dc_dual",
+      "windows": 27,
+      "max_difference_bpm": 0.0
+    },
+    {
+      "name": "125Hz_no_dc_dual",
+      "windows": 27,
+      "max_difference_bpm": 0.0
+    },
+    {
+      "name": "100Hz_dc_single",
+      "windows": 27,
+      "max_difference_bpm": 0.0
+    },
+    {
+      "name": "WildPPG_an0_real_15min",
+      "windows": 447,
+      "max_difference_bpm": 0.0
+    },
+    {
+      "name": "IEEE_TEST_S03_T02",
+      "windows": 152,
+      "max_difference_bpm": 0.0
+    }
+  ],
+  "total_windows": 707,
+  "coexistence": [
+    {
+      "status": "PASS",
+      "order": "offline_first",
+      "online_version": "ssa-online-v6-1.1",
+      "offline_version": "ssa-1.0",
+      "online_module": "D:\\Codex Project\\SYB\\app\\SSA_online\\ssa_online_adapter.py",
+      "offline_module": "D:\\Codex Project\\SYB\\app\\SSA_HRT_Offline_ssa-1.0\\ssa_adapter.py",
+      "online_windows": 27,
+      "offline_windows": 27
+    },
+    {
+      "status": "PASS",
+      "order": "online_first",
+      "online_version": "ssa-online-v6-1.1",
+      "offline_version": "ssa-1.0",
+      "online_module": "D:\\Codex Project\\SYB\\app\\SSA_online\\ssa_online_adapter.py",
+      "offline_module": "D:\\Codex Project\\SYB\\app\\SSA_HRT_Offline_ssa-1.0\\ssa_adapter.py",
+      "online_windows": 27,
+      "offline_windows": 27
+    }
+  ],
+  "android_validation": "NOT_PERFORMED",
+  "benchmark": "REUSED_ORIGINAL_MEASUREMENT"
+}

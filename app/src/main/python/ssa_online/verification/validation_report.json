@@ -1,0 +1,133 @@
+{
+  "status": "PASS_V6_CHECKS",
+  "date": "2026-10-18",
+  "source_unchanged": true,
+  "model_sha256": "a3507cfeae1d4de5df5c270f19011f0936b88d777fbd500954dd9f2b4beb15ca",
+  "interface_tests": 25,
+  "records": [
+    {
+      "name": "64Hz_dc_dual",
+      "windows": 27,
+      "max_difference_bpm": 0.0,
+      "selected_expert_exact": true,
+      "recovery_exact": true,
+      "recovery_windows": 0,
+      "seconds": 0.3962211,
+      "input_sha256": "31825bd1600c73e01aa78d251b5b1135ab32e56ff2a6943e0e27f3977cb9ca53",
+      "oracle_sha256": "d844be1385357f2000d1ef254928b35824d1b9be6a0d47649e6ffca7ae92946a"
+    },
+    {
+      "name": "100Hz_dc_dual",
+      "windows": 27,
+      "max_difference_bpm": 0.0,
+      "selected_expert_exact": true,
+      "recovery_exact": true,
+      "recovery_windows": 0,
+      "seconds": 0.32799459999999936,
+      "input_sha256": "461ed911aecfc3b6fa363309e5bd9a1e2e61b13e11f80c1d58c12afae238a996",
+      "oracle_sha256": "9ab84c8da6efca0c762a5f748dcaecacb467d134ca13992beee3669a6c48c002"
+    },
+    {
+      "name": "125Hz_no_dc_dual",
+      "windows": 27,
+      "max_difference_bpm": 0.0,
+      "selected_expert_exact": true,
+      "recovery_exact": true,
+      "recovery_windows": 0,
+      "seconds": 0.12749580000000016,
+      "input_sha256": "e4d9971f8b8d7370282633678b259703d692bfae1b7bd260b8b9a190dd34e4cf",
+      "oracle_sha256": "27df1feb0465afa859ead572151e8bbb9a60c2fe4d238760504e9eff2827dc66"
+    },
+    {
+      "name": "100Hz_dc_single",
+      "windows": 27,
+      "max_difference_bpm": 0.0,
+      "selected_expert_exact": true,
+      "recovery_exact": true,
+      "recovery_windows": 0,
+      "seconds": 0.30521630000000144,
+      "input_sha256": "268ae36917826a1880ffb82c68808bf6275cc9bb99448ce9f21b40d214bbab10",
+      "oracle_sha256": "7edbdf6ab3369600731203d8297340ff13615eb39ca0b3750e7d624aaee52d3d"
+    },
+    {
+      "name": "WildPPG_an0_real_15min",
+      "windows": 447,
+      "max_difference_bpm": 0.0,
+      "selected_expert_exact": true,
+      "recovery_exact": true,
+      "recovery_windows": 3,
+      "seconds": 10.264716800000002,
+      "input_sha256": "cc69969b773a2b15993e4900897be75e17af67c320dfd1e3738a9ca139f1c7f0",
+      "oracle_sha256": "c99caf66d53ca47f4e7fc918b6febc2ca892fa5849e99f87dcbdbbb27d55eb53",
+      "native_session_173_samples_exact": true
+    },
+    {
+      "name": "IEEE_TEST_S03_T02",
+      "windows": 152,
+      "max_difference_bpm": 0.0,
+      "selected_expert_exact": true,
+      "recovery_exact": true,
+      "recovery_windows": 0,
+      "seconds": 0.666257299999998,
+      "input_sha256": "41649edfc56efa94f02792ed853be412fd55db461c994fdec577720f5dcbcaec",
+      "oracle_sha256": "5de700bcaa925d773518781f13888a798eef71fbd7113338c523cd1b508dceeb"
+    }
+  ],
+  "total_windows": 707,
+  "benchmarks": [
+    {
+      "seconds": 60.0,
+      "fs": 100.0,
+      "samples": 6000,
+      "windows": 27,
+      "call_seconds": [
+        0.04578750000000009,
+        0.03822480000000006,
+        0.038254199999999905
+      ],
+      "repeated_median_seconds": 0.03823949999999998,
+      "rss_before_mib": 67.4375,
+      "process_peak_working_set_mib": 72.5234375,
+      "traced_peak_mib": 1.041691780090332,
+      "environment": "Windows Python3.9.13 numpy1.24.4 scipy1.9.1; MKL/BLAS/OMP=1 thread for benchmark",
+      "excludes": "Python startup, module import, input file load, JSON serialization; not Android measurement"
+    },
+    {
+      "seconds": 900.0,
+      "fs": 125.0,
+      "samples": 112500,
+      "windows": 447,
+      "call_seconds": [
+        1.1190917,
+        3.5477605999999997,
+        6.695630599999999
+      ],
+      "repeated_median_seconds": 5.1216956,
+      "rss_before_mib": 71.7109375,
+      "process_peak_working_set_mib": 86.6953125,
+      "traced_peak_mib": 9.423851013183594,
+      "environment": "Windows Python3.9.13 numpy1.24.4 scipy1.9.1; MKL/BLAS/OMP=1 thread for benchmark",
+      "excludes": "Python startup, module import, input file load, JSON serialization; not Android measurement"
+    },
+    {
+      "seconds": 2434.22,
+      "fs": 100.0,
+      "samples": 243422,
+      "windows": 1214,
+      "call_seconds": [
+        0.547418,
+        0.917783,
+        1.3946169
+      ],
+      "repeated_median_seconds": 1.15619995,
+      "rss_before_mib": 74.734375,
+      "process_peak_working_set_mib": 104.5859375,
+      "traced_peak_mib": 22.089799880981445,
+      "environment": "Windows Python3.9.13 numpy1.24.4 scipy1.9.1; MKL/BLAS/OMP=1 thread for benchmark",
+      "excludes": "Python startup, module import, input file load, JSON serialization; not Android measurement"
+    }
+  ],
+  "old_ssa_fixture": "NOT_APPLICABLE_DIFFERENT_ALGORITHM",
+  "android_validation": "NOT_PERFORMED",
+  "scope": "No new MAE/RMSE claim; equality to unchanged V6 under matching input/history15"
+}

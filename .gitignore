@@ -1,0 +1,13 @@
+.android-tools/
+.gradle/
+app/build/
+local.properties
+*.apk
+app/src/main/assets/ai-config.json
+
+backups/
+负责人交付-*/
+__pycache__/
+*.pyc
+*.bak
+backup-manifest.json

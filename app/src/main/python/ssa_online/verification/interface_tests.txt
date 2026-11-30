@@ -1,0 +1,30 @@
+test_analyze_has_no_runtime_io_or_print (test_adapter.AdapterTests) ... ok
+test_background_thread (test_adapter.AdapterTests) ... ok
+test_contract_fields_and_rates (test_adapter.AdapterTests) ... ok
+test_empty_arrays (test_adapter.AdapterTests) ... ok
+test_exact_original_v6_smoke (test_adapter.AdapterTests) ... ok
+test_factory_instances_have_independent_state (test_adapter.AdapterTests) ... ok
+test_first_result_at_8_seconds (test_adapter.AdapterTests) ... ok
+test_flat_acc_and_lists (test_adapter.AdapterTests) ... ok
+test_float32_promotes_before_compute (test_adapter.AdapterTests) ... ok
+test_immutable_static_cache (test_adapter.AdapterTests) ... ok
+test_invalid_rates (test_adapter.AdapterTests) ... ok
+test_invalid_shapes (test_adapter.AdapterTests) ... ok
+test_low_quality_preserves_bpm (test_adapter.AdapterTests) ... ok
+test_nan_and_inf (test_adapter.AdapterTests) ... ok
+test_native125_prefix_causality (test_adapter.AdapterTests) ... ok
+test_no_cross_call_history (test_adapter.AdapterTests) ... ok
+test_original_duration_limits_tail (test_adapter.AdapterTests) ... ok
+test_repeatability_and_input_protection (test_adapter.AdapterTests) ... ok
+test_session_arbitrary_chunks_match_native_analyze (test_adapter.AdapterTests) ... ok
+test_session_failure_requires_reset (test_adapter.AdapterTests) ... ok
+test_session_rejects_bad_input_without_consuming_samples (test_adapter.AdapterTests) ... ok
+test_single_ppg_equals_duplicate (test_adapter.AdapterTests) ... ok
+test_under_8_seconds_empty (test_adapter.AdapterTests) ... ok
+test_zero_acc_axis_is_explicit_error (test_adapter.AdapterTests) ... ok
+test_zero_and_constant_ppg (test_adapter.AdapterTests) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.085s
+
+OK

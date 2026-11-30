@@ -1,0 +1,21 @@
+{
+  "source_root": "D:\\Codex Project\\SYB\\模型\\Temko2017_WFPV_Online_Python_20261017",
+  "source_sha256": {
+    "online_wfpv.py": "4f1aa88459400db501349341b80dac0f189e323c505fbe74857718e53a62a0cc",
+    "baseline_removal_20261017/baseline_online.py": "f32e4fe2d5d587f1dfe09e06b346baa7bc9bda82c52ee86b90f18f752adea434",
+    "adaptive_baseline_v2_20261017/adaptive_online.py": "85df35ea7ffdeaae35f9fef1a1821b8fc7d4ba35c18b4d5713aec0f6b3c0b052",
+    "adaptive_baseline_v4_20261017/guarded_online.py": "fd126576debd89224e58ebfe59f9265a65eaebfe922f25f6a3c818f2e9ed242c",
+    "adaptive_baseline_v5_20261018/lock_policy.py": "2c1d8cbb8a0928556877d3a793ea3998bcb944163b148d6244d2f56c56bb44f3",
+    "adaptive_baseline_v6_20261018/guarded_online.py": "553a002d8c78153b4f508252f4da8d5511122bf16431fad41d9494a81d130540",
+    "adaptive_baseline_v6_20261018/recovery_policy.py": "d79d075ca3158d16edeab68732d1b4eee028d30eab0944f06660910de84ad657",
+    "adaptive_baseline_v6_20261018/recovery_features.py": "da2821ead7c04b36bf630fb6c35661e2a608aba443b70614bdb50db1b143ceb3",
+    "adaptive_baseline_v6_20261018/adaptive_features.py": "f74ed4ef5b4ea6e22b3e8b0ebb1ec0ebef28956b4ae3665999beafcd1757a986",
+    "adaptive_baseline_v6_20261018/enhanced_features.py": "d26d2ebcd15e9a787347573d14de481775aaae5100f5ed224d29aa292afb98f9",
+    "models\\online_parameters_history15.npz": "c78738a159b1b15f114acac91226bad6a7ca8cbbfc7b68ea7871d51478d3c7dd",
+    "adaptive_baseline_v6_20261018/models/adaptive_config.json": "28c9a0adf9f06d5e90d71881d326189b2e2028df84e21441b0e9551c973b7bf8",
+    "baseline_removal_20261017/models/baseline_config.json": "65401b4ab8beeda19fa19e15e0c03dce06ec226db313a6d5769a4eabd9583427",
+    "adaptive_baseline_v2_20261017/models/adaptive_config.json": "84f2334e853715d07728bdf153a77186e5870b7bbbd12c278d2614aa5667045c"
+  },
+  "model_sha256": "a3507cfeae1d4de5df5c270f19011f0936b88d777fbd500954dd9f2b4beb15ca",
+  "changes": "Package-relative imports; remove unused file-loading classmethods; inject identical parameters via constructors; copy immutable SOS coefficients locally for SciPy buffer compatibility. No numerical changes."
+}
