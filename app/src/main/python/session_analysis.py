@@ -42,7 +42,7 @@ def analyze_csv(path):
     delta = np.diff(times)
     dt = float(np.median(delta))
     fs = round(1 / dt) if dt > 0 else 0
-    if fs not in (64, 100, 125):
+    if fs not in (50, 64, 100, 125):
         raise ValueError('仅支持 64、100 或 125 Hz，时间列推导采样率不符')
     if np.any(np.abs(delta - 1 / fs) > 0.1 / fs):
         raise ValueError('时间列存在缺口、重复或不均匀采样，本版不拼接缺口')
@@ -61,7 +61,12 @@ def analyze_raw_capture_csv(reader, started):
     missing = [name for name in required if name not in (reader.fieldnames or [])]
     if missing:
         raise ValueError('CSV 缺少列：' + '、'.join(missing))
-    has_ppg2 = 'ppg1' in (reader.fieldnames or [])
+    fieldnames = reader.fieldnames
+    reader = list(reader)
+    sample_times = [float(r["时间_s"]) for r in reader if r.get("时间_s")]
+    delta = np.diff(sample_times)
+    fs = 50 if len(delta) and abs(float(np.median(delta)) - .02) < .001 else 100
+    has_ppg2 = 'ppg1' in (fieldnames or [])
     segments, segment = [], []
     last_tick = None
     first_tick = None
@@ -71,19 +76,19 @@ def analyze_raw_capture_csv(reader, started):
 
     def finish_segment():
         nonlocal segment, template, compute_ms
-        if len(segment) < 1400:
+        if len(segment) < 14 * fs:
             segment = []
             return
         values = np.asarray([row[1] for row in segment], dtype=np.float64)
         compute = perf_counter()
-        result = analyze(values[:, 0], values[:, 2:5] if has_ppg2 else values[:, 1:4], 100,
+        result = analyze(values[:, 0], values[:, 2:5] if has_ppg2 else values[:, 1:4], fs,
                          values[:, 1] if has_ppg2 else None)
         compute_ms += round((perf_counter() - compute) * 1000)
         if result['status'] != 'error':
             if combined:
-                combined.append(dict(t_end=segment[0][0] / 100, bpm=None,
+                combined.append(dict(t_end=segment[0][0] / fs, bpm=None,
                                      status='GAP', confidence=0))
-            offset = segment[0][0] / 100
+            offset = segment[0][0] / fs
             combined.extend(dict(row, t_end=row['t_end'] + offset)
                             for row in result['windows'])
             template = result
@@ -96,8 +101,8 @@ def analyze_raw_capture_csv(reader, started):
             elapsed = float(row['时间_s'])
             if not math.isfinite(elapsed) or elapsed < 0:
                 raise ValueError()
-            tick = round(elapsed * 100)
-            if abs(elapsed - tick / 100) > 0.0001:
+            tick = round(elapsed * fs)
+            if abs(elapsed - tick / fs) > 0.0001:
                 raise ValueError()
             if last_tick is not None and tick <= last_tick:
                 raise ValueError()
@@ -125,7 +130,7 @@ def analyze_raw_capture_csv(reader, started):
     finish_segment()
     if total < 2 or first_tick is None or last_tick is None:
         raise ValueError('文件没有足够的样本')
-    duration = (last_tick - first_tick + 1) / 100
+    duration = (last_tick - first_tick + 1) / fs
     if duration < 30:
         raise ValueError('文件数据不足 30 秒，建议重新采集')
     if template is None:
@@ -155,7 +160,7 @@ def analyze_npz(path):
         raise ValueError('NPZ 的加速度数据格式不正确')
     if ppg2 is not None and len(ppg2) != len(ppg):
         raise ValueError('NPZ 的第二路心率数据长度不一致')
-    if fs not in (64, 100, 125) or len(ppg) < 2:
+    if fs not in (50, 64, 100, 125) or len(ppg) < 2:
         raise ValueError('NPZ 的采样率或数据长度不支持')
     result = analyze(ppg, acc, fs, ppg2)
     return finish_result(result, len(ppg) / fs, len(ppg), round((perf_counter() - started) * 1000), started)
@@ -217,6 +222,8 @@ def analyze_capture(directory):
     """Analyze continuous segments, retain wall timeline; never bridge missing ACC/gaps."""
     started = perf_counter()
     directory = Path(directory)
+    info = json.loads((directory / "capture.json").read_text(encoding="utf-8"))
+    fs = int(info.get("fs", 100))
     recovered = recovered_capture_ticks(directory)
     segments, segment = [], []
     last_tick = None
@@ -243,7 +250,7 @@ def analyze_capture(directory):
             if total > 300000: raise ValueError('本版最多支持 50 分钟采集')
             last_tick = tick
     if segment: segments.append(segment)
-    duration = (last_tick + 1) / 100 if last_tick is not None else 0
+    duration = (last_tick + 1) / fs if last_tick is not None else 0
     diagnostics.update(sample_count=total, duration_seconds=duration,
                        timeline_recovered=recovered is not None,
                        segments=[dict(start_tick=p[0][0], samples=len(p)) for p in segments])
@@ -254,10 +261,10 @@ def analyze_capture(directory):
     if duration < 30: raise ValueError('本次数据不足 30 秒，建议重新采集')
     combined, template, compute_ms = [], None, 0
     for part in segments:
-        if len(part) < 1400: continue
+        if len(part) < 14 * fs: continue
         values = np.asarray([r[1] for r in part])
         compute = perf_counter()
-        result = analyze(values[:, 0], values[:, 2:5], 100, values[:, 1])
+        result = analyze(values[:, 0], values[:, 2:5], fs, values[:, 1])
         diagnostics['model_calls'].append(dict(start_tick=part[0][0], samples=len(part),
             status=result['status'], message=result.get('message'),
             windows=len(result['windows']), usable=sum(r['bpm'] is not None for r in result['windows'])))
@@ -265,7 +272,7 @@ def analyze_capture(directory):
         compute_ms += round((perf_counter()-compute)*1000)
         if result['status'] == 'error': continue
         template = result
-        offset = part[0][0] / 100
+        offset = part[0][0] / fs
         if combined: combined.append(dict(t_end=offset, bpm=None, status='GAP', confidence=0))
         combined.extend(dict(r, t_end=r['t_end']+offset) for r in result['windows'])
     if template is None: raise ValueError('本次数据太少，建议重新采集')

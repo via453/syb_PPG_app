@@ -13,6 +13,13 @@ public final class RawCsvExporter {
 
     public static long export(File samples, File destination) throws IOException {
         long count = 0, previousTick = -1;
+        double fs = 100;
+        File metadata = new File(samples.getParentFile(), "capture.json");
+        if (metadata.isFile()) {
+            String json = new String(java.nio.file.Files.readAllBytes(metadata.toPath()), StandardCharsets.UTF_8);
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"fs\"\\s*:\\s*(50|100)(?![0-9])").matcher(json);
+            if (m.find()) fs = Double.parseDouble(m.group(1));
+        }
         try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(samples), StandardCharsets.UTF_8));
              BufferedWriter out = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(destination), StandardCharsets.UTF_8))) {
             String header = in.readLine();
@@ -37,7 +44,7 @@ public final class RawCsvExporter {
                     String ax = optionalMilliG(cells, columns, "ax_g");
                     String ay = optionalMilliG(cells, columns, "ay_g");
                     String az = optionalMilliG(cells, columns, "az_g");
-                    out.write(String.format(Locale.ROOT, "%.2f", tick / 100.0));
+                    out.write(String.format(Locale.ROOT, "%.2f", tick / fs));
                     out.write(',');
                     out.write(DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochMilli(wallMs)));
                     out.write(','); out.write(Double.toString(red));

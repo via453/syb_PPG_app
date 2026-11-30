@@ -88,7 +88,7 @@ public final class UdpCapture implements AutoCloseable {
             count=0;lastTick=-1;packetIndex=0;offset=0;originMillis=0;pinned=sender;
             parser.reset();startedNanos=System.nanoTime();recording=true;metadata("RECORDING");
             synchronized(onlineRows){while(onlineRows.length()>0)onlineRows.remove(0);}
-            onlineBatch.clear();onlineSession=Python.getInstance().getModule("online_runtime").callAttr("OnlineCapture");
+            onlineBatch.clear();onlineSession=Python.getInstance().getModule("online_runtime").callAttr("OnlineCapture",50);
         }catch(Exception e){finish("ERROR");throw new IOException(e);}
     }
     private void receive(){
@@ -109,16 +109,16 @@ public final class UdpCapture implements AutoCloseable {
                 packets.write(packetIndex+++","+wall+","+now+","+from+","+offset+","+packet.getLength()+"\n");offset+=packet.getLength();
                 if(!rows.isEmpty()){
                     long endTick;
-                    if(lastTick<0){endTick=rows.size()-1;originMillis=wall-endTick*10;}
+                    if(lastTick<0){endTick=rows.size()-1;originMillis=wall-endTick*20;}
                     else {long expected=lastTick+rows.size();
                         // Detect a local interruption, never turn accumulated clock drift into gaps.
-                        long missing=Math.round((now-previousSamplePacketNanos)/10_000_000.0)-rows.size();
-                        endTick=expected+(missing>25?missing:0);
+                        long missing=Math.round((now-previousSamplePacketNanos)/20_000_000.0)-rows.size();
+                        endTick=expected+(missing>12?missing:0);
                     }
                     previousSamplePacketNanos=now;
                     long tick=endTick-rows.size()+1;
-                    if(lastTick>=0&&tick>lastTick+1){long missing=tick-lastTick-1;if(missing>25){resetOnlineAt(tick/100.0);}}
-                    for(double[] r:rows){csv.write(tick+","+(originMillis+tick*10)+","+r[0]+","+r[1]+","+(r.length==5?r[2]/1000:"")+","+(r.length==5?r[3]/1000:"")+","+(r.length==5?r[4]/1000:"")+"\n");if(r.length==5){if(onlineBatch.isEmpty())onlineBatchStartTick=tick;onlineBatch.add(new double[]{r[0],r[1],r[2]/1000,r[3]/1000,r[4]/1000});if(onlineBatch.size()>=100)flushOnline();}else resetOnlineAt(tick/100.0);tick++;count++;}
+                    if(lastTick>=0&&tick>lastTick+1){long missing=tick-lastTick-1;if(missing>12){resetOnlineAt(tick/50.0);}}
+                    for(double[] r:rows){csv.write(tick+","+(originMillis+tick*20)+","+r[0]+","+r[1]+","+(r.length==5?r[2]/1000:"")+","+(r.length==5?r[3]/1000:"")+","+(r.length==5?r[4]/1000:"")+"\n");if(r.length==5){if(onlineBatch.isEmpty())onlineBatchStartTick=tick;onlineBatch.add(new double[]{r[0],r[1],r[2]/1000,r[3]/1000,r[4]/1000});if(onlineBatch.size()>=50)flushOnline();}else resetOnlineAt(tick/50.0);tick++;count++;}
                     lastTick=endTick;
                 }
                 // Flush at packet boundaries: files survive normal interruption and process termination.
@@ -136,14 +136,14 @@ public final class UdpCapture implements AutoCloseable {
         JSONArray batch;
         try{batch=new JSONArray();for(double[] row:onlineBatch){JSONArray values=new JSONArray();for(double value:row)values.put(value);batch.put(values);}}
         catch(JSONException e){error="实时数据打包失败";onlineBatch.clear();return;}
-        String encoded=batch.toString();double offset=onlineBatchStartTick/100.0;onlineBatch.clear();
+        String encoded=batch.toString();double offset=onlineBatchStartTick/50.0;onlineBatch.clear();
         onlineWorker.execute(()->{try{
             JSONObject result=new JSONObject(onlineSession.callAttr("push_json",encoded,offset).toString());
             JSONArray windows=result.optJSONArray("windows");if(windows==null||windows.length()==0)return;
             JSONArray snapshot;
             synchronized(onlineRows){for(int i=0;i<windows.length();i++)onlineRows.put(windows.getJSONObject(i));snapshot=new JSONArray(onlineRows.toString());
                 try(Writer out=new OutputStreamWriter(new FileOutputStream(new File(directory,"realtime_online.json")),StandardCharsets.UTF_8)){
-                    out.write(new JSONObject().put("version",result.optString("version")).put("algorithm_version",result.optString("algorithm_version")).put("model_sha256",result.optString("model_sha256")).put("input_fs",100).put("resampled_fs",125).put("resampler",result.optString("resampler")).put("mode",result.optString("mode")).put("windows",snapshot).toString());
+                    out.write(new JSONObject().put("version",result.optString("version")).put("algorithm_version",result.optString("algorithm_version")).put("model_sha256",result.optString("model_sha256")).put("input_fs",50).put("resampled_fs",125).put("resampler",result.optString("resampler")).put("mode",result.optString("mode")).put("windows",snapshot).toString());
                 }}
             onlineListener.accept(snapshot);
         }catch(Exception e){error="实时心率计算失败："+e.getMessage();}}
@@ -160,7 +160,7 @@ public final class UdpCapture implements AutoCloseable {
     }
     private void metadata(String state)throws IOException{
         try(Writer w=new OutputStreamWriter(new FileOutputStream(new File(directory,"capture.json")),StandardCharsets.UTF_8)){
-            w.write("{\"recording_id\":\""+directory.getName()+"\",\"source\":\"WIFI\",\"state\":\""+state+"\",\"fs\":100,\"acc_unit\":\"g\",\"sender\":\""+pinned+"\",\"sample_count\":"+count+",\"parse_errors\":"+parser.errors+",\"gap_threshold_ms\":250,\"timeline_version\":2}");
+            w.write("{\"recording_id\":\""+directory.getName()+"\",\"source\":\"WIFI\",\"state\":\""+state+"\",\"fs\":50,\"acc_unit\":\"g\",\"sender\":\""+pinned+"\",\"sample_count\":"+count+",\"parse_errors\":"+parser.errors+",\"gap_threshold_ms\":250,\"timeline_version\":3}");
         }
     }
     public void close(){closed=true;socket.close();synchronized(this){if(recording)finish("INTERRUPTED");else onlineWorker.shutdown();}}
